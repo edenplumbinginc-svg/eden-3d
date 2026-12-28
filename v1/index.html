@@ -5,7 +5,9 @@
 (async()=>{const m=document.getElementById('m'),k=location.hash.slice(1).split('&')[0];
 if(!/^[\w-]{22}$/.test(k)){m.textContent='This link is not complete. Open the full link you were sent.';return}
 if(!window.DecompressionStream||!window.crypto||!crypto.subtle){m.textContent='This browser is too old to open it. Try Chrome or Safari, up to date.';return}
-let b;try{const r=await fetch('d.bin',{cache:'no-cache'});if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch(e){m.textContent='It could not be loaded. Check the internet and open the link again.';return}
-let t;try{const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){m.textContent='This link does not fit. Open the full link you were sent.';return}
+let t,got=0;const raw=k.replace(/-/g,'+').replace(/_/g,'/')+'==',key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+for(const u of ['https://raw.githubusercontent.com/edenplumbinginc-svg/eden-3d/page-live/v1/d.bin','d.bin']){if(t)break;let b;try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;b=new Uint8Array(await r.arrayBuffer());got=1}catch(e){continue}
+try{const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){}}
+if(!t){m.textContent=got?'This link does not fit. Open the full link you were sent.':'It could not be loaded. Check the internet and open the link again.';return}
 document.open();document.write(t);document.close()})();
 </script></body></html>
